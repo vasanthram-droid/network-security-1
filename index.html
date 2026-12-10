@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Security Monitor</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head><body>
+<header><div class="brand">◆ NET<span>GUARD</span></div><small>NETWORK SECURITY MONITOR</small></header>
+<main>
+<section class="intro"><div><p class="eyebrow">CYBER SECURITY PROJECT</p>
+<h1>Network Security<br><span>Monitoring Dashboard</span></h1>
+<p class="muted">A simple view of network activity and security events.</p></div>
+<div class="status">● Monitoring demo logs</div></section>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}
+<div class="flash {{category}}">{{message}}</div>{% endfor %}{% endwith %}
+<section class="stats">
+<div class="stat"><p>Total Events</p><h2>{{stats.total}}</h2><small>All recorded events</small></div>
+<div class="stat"><p>Failed Logins</p><h2>{{stats.failed}}</h2><small>Login failures</small></div>
+<div class="stat"><p>Blocked Events</p><h2>{{stats.blocked}}</h2><small>Firewall demo events</small></div>
+<div class="stat warning"><p>Suspicious IPs</p><h2>{{stats.suspicious|length}}</h2><small>3+ failed logins</small></div>
+</section>
+<section class="columns">
+<div class="panel"><div class="heading"><div><p class="eyebrow">ACTIVITY</p><h2>Recent Network Events</h2></div><b class="tag">CSV LOGS</b></div>
+<div class="scroll"><table><thead><tr><th>TIME</th><th>SOURCE IP</th><th>EVENT</th><th>STATUS</th></tr></thead><tbody>
+{% for log in logs %}<tr><td>{{log.timestamp}}</td><td>{{log.source_ip}}</td><td>{{log.event_type}}</td>
+<td><span class="badge {{log.status|lower}}">{{log.status}}</span></td></tr>{% endfor %}
+</tbody></table></div></div>
+<aside class="panel"><p class="eyebrow">RULE-BASED CHECK</p><h2>Security Alerts</h2>
+{% if stats.suspicious %}{% for ip,count in stats.suspicious.items() %}
+<div class="alert"><b>! Repeated login failures</b><p>{{ip}} — {{count}} failed attempts</p></div>
+{% endfor %}{% else %}<p class="muted">No suspicious IPs detected.</p>{% endif %}
+<p class="note">Rule: alert when one IP has 3 or more failed Login events.</p></aside></section>
+<section class="panel add"><p class="eyebrow">ADD A TEST RECORD</p><h2>Record Network Event</h2>
+<form action="{{url_for('add_event')}}" method="post">
+<label>Source IP<input name="source_ip" placeholder="192.168.1.25" required></label>
+<label>Event Type<select name="event_type"><option>Login</option><option>Firewall</option></select></label>
+<label>Status<select name="status"><option>Success</option><option>Failed</option><option>Blocked</option></select></label>
+<button type="submit">+ Add Event</button></form>
+<p class="note">Educational demo using sample records only; it does not monitor a live network.</p></section>
+<footer>NETWORK SECURITY MONITOR · PYTHON + FLASK</footer>
+</main></body></html>
